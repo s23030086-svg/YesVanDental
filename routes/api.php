@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Http\Request;
@@ -9,16 +10,41 @@ use App\Http\Controllers\Api\CitaController;
 use App\Http\Controllers\Api\PagoController;
 use App\Http\Controllers\Api\RecetaController;
 use App\Http\Controllers\Api\ExpedienteController;
+use App\Http\Controllers\Api\AuthController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// INICIAR SESION
+Route::post('/login', [AuthController::class, 'login']);
 
-Route::apiResource('pacientes', PacienteController::class);
-Route::apiResource('odontologos', OdontologoController::class);
-Route::apiResource('tratamientos', TratamientoController::class);
-Route::apiResource('citas', CitaController::class);
-Route::apiResource('pagos', PagoController::class);
-Route::apiResource('recetas', RecetaController::class);
-Route::apiResource('expedientes', ExpedienteController::class);
+// RUTAS PROTEGIDAS
+Route::middleware('auth:sanctum')->group(function () {
 
+    // CERRAR SESION
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    // OBTENER USUARIO AUTENTICADO
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+
+    // CRUD DE PACIENTES
+    Route::apiResource('pacientes', PacienteController::class);
+
+    // CRUD DE ODONTOLOGOS
+    Route::apiResource('odontologos', OdontologoController::class);
+
+    // CRUD DE TRATAMIENTOS
+    Route::apiResource('tratamientos', TratamientoController::class);
+
+    // CRUD DE CITAS
+    Route::apiResource('citas', CitaController::class);
+
+    // CRUD DE PAGOS
+    Route::apiResource('pagos', PagoController::class);
+
+    // CRUD DE RECETAS
+    Route::apiResource('recetas', RecetaController::class);
+
+    // CRUD DE EXPEDIENTES
+    Route::apiResource('expedientes', ExpedienteController::class);
+
+});
