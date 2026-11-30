@@ -21,6 +21,7 @@ class ExpedienteFactory extends Factory
         'id_paciente' => \App\Models\Paciente::factory(),
         'antecedentes_medicos' => $this->faker->sentence(8),
         'alergias' => $this->faker->word(),
+        'fecha_creacion' => $this->faker->date(),
         ];
     }
 }

@@ -21,6 +21,7 @@ class CitaFactory extends Factory
         'id_paciente' => \App\Models\Paciente::factory(),
         'id_odontologo' => \App\Models\Odontologo::factory(),
         'id_tratamiento' => \App\Models\Tratamiento::factory(),
+        'fecha' => $this->faker->date(),
         'hora' => $this->faker->time(),
         'motivo' => $this->faker->sentence(4),
         'estado' => $this->faker->randomElement(['Pendiente', 'Atendida', 'Cancelada']),  

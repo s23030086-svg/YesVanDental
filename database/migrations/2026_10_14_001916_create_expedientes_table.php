@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('id_paciente');
             $table->text('antecedentes_medicos')->nullable();
             $table->text('alergias')->nullable();
+            $table->date('fecha_creacion')->nullable();
             $table->timestamps();
 
             $table->foreign('id_paciente')->references('id_paciente')->on('pacientes');

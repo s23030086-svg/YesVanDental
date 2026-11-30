@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('id_paciente');
             $table->unsignedBigInteger('id_odontologo');
             $table->unsignedBigInteger('id_tratamiento');
+            $table->date('fecha');
             $table->time('hora');
             $table->string('motivo', 100);
             $table->enum('estado', ['Pendiente', 'Atendida', 'Cancelada'])->default('Pendiente');
