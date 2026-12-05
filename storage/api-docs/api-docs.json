@@ -1,0 +1,1854 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "YesVanDental API",
+        "description": "Documentación de la API REST de la Clínica de Especialidades Odontológicas YesVanDental.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Servidor local de desarrollo"
+        }
+    ],
+    "paths": {
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Iniciar sesión",
+                "description": "Autentica al usuario y genera un token de acceso.",
+                "operationId": "222b2625838e3c57e017987f73598fda",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "admin@yesvandental.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Inicio de sesión exitoso",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "token": {
+                                            "type": "string",
+                                            "example": "1|abc123..."
+                                        },
+                                        "usuario": {
+                                            "description": "Datos del usuario autenticado",
+                                            "type": "object"
+                                        },
+                                        "roles": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "example": [
+                                                "Administrador"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Credenciales incorrectas"
+                    },
+                    "422": {
+                        "description": "Datos de validación incorrectos"
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Cerrar sesión",
+                "description": "Cierra la sesión eliminando el token actual.",
+                "operationId": "ad65cbbd4e9f201619eae184a5961a98",
+                "responses": {
+                    "200": {
+                        "description": "Sesión cerrada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/citas": {
+            "get": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Obtener todas las citas",
+                "operationId": "f72ab7ec2fefc122a15f6144429b447e",
+                "responses": {
+                    "200": {
+                        "description": "Lista de citas"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar citas"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Registrar una cita",
+                "operationId": "c4ab038918e8ec0821701c36d4e04b3e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_paciente",
+                                    "id_odontologo",
+                                    "id_tratamiento",
+                                    "fecha",
+                                    "hora",
+                                    "motivo"
+                                ],
+                                "properties": {
+                                    "id_paciente": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_odontologo": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_tratamiento": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "fecha": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-10"
+                                    },
+                                    "hora": {
+                                        "type": "string",
+                                        "example": "10:30"
+                                    },
+                                    "motivo": {
+                                        "type": "string",
+                                        "example": "Consulta dental"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "Pendiente",
+                                        "enum": [
+                                            "Pendiente",
+                                            "Atendida",
+                                            "Cancelada"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Cita registrada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para registrar citas"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/citas/{cita}": {
+            "get": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Obtener una cita por ID",
+                "operationId": "bc879daa14b5f3a1e1cb4317eb977262",
+                "parameters": [
+                    {
+                        "name": "cita",
+                        "in": "path",
+                        "description": "ID de la cita",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cita encontrada"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar citas"
+                    },
+                    "404": {
+                        "description": "Cita no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Actualizar una cita",
+                "operationId": "39f61781183ebf65b6cf2c6db60eb985",
+                "parameters": [
+                    {
+                        "name": "cita",
+                        "in": "path",
+                        "description": "ID de la cita",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_paciente": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_odontologo": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_tratamiento": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "fecha": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-10"
+                                    },
+                                    "hora": {
+                                        "type": "string",
+                                        "example": "11:00"
+                                    },
+                                    "motivo": {
+                                        "type": "string",
+                                        "example": "Revisión dental"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "Atendida",
+                                        "enum": [
+                                            "Pendiente",
+                                            "Atendida",
+                                            "Cancelada"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Cita actualizada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para actualizar citas"
+                    },
+                    "404": {
+                        "description": "Cita no encontrada"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Citas"
+                ],
+                "summary": "Eliminar una cita",
+                "operationId": "f5275693f34ad3d01ab92eaa48394621",
+                "parameters": [
+                    {
+                        "name": "cita",
+                        "in": "path",
+                        "description": "ID de la cita",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Cita eliminada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para eliminar citas"
+                    },
+                    "404": {
+                        "description": "Cita no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/expedientes": {
+            "get": {
+                "tags": [
+                    "Expedientes"
+                ],
+                "summary": "Listar expedientes",
+                "description": "Obtiene todos los expedientes registrados. Requiere permiso Ver expedientes.",
+                "operationId": "68aa73417a16ba849caf3b99d09b6d72",
+                "responses": {
+                    "200": {
+                        "description": "Lista de expedientes obtenida correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para consultar expedientes"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Expedientes"
+                ],
+                "summary": "Crear un expediente",
+                "description": "Registra un expediente asociado a un paciente. Requiere permiso Crear expedientes.",
+                "operationId": "ecb7f52240c8dd8dafa3d4b6a300faba",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_paciente",
+                                    "fecha_creacion"
+                                ],
+                                "properties": {
+                                    "id_paciente": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "antecedentes_medicos": {
+                                        "type": "string",
+                                        "example": "Sin antecedentes médicos relevantes",
+                                        "nullable": true
+                                    },
+                                    "alergias": {
+                                        "type": "string",
+                                        "example": "Ninguna conocida",
+                                        "nullable": true
+                                    },
+                                    "fecha_creacion": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-04"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Expediente creado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para crear expedientes"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/expedientes/{expediente}": {
+            "get": {
+                "tags": [
+                    "Expedientes"
+                ],
+                "summary": "Consultar un expediente",
+                "description": "Obtiene la información de un expediente específico.",
+                "operationId": "f2f893fa111eca6e85fce40998f54f27",
+                "parameters": [
+                    {
+                        "name": "expediente",
+                        "in": "path",
+                        "description": "ID del expediente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Expediente encontrado"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso"
+                    },
+                    "404": {
+                        "description": "Expediente no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Expedientes"
+                ],
+                "summary": "Actualizar un expediente",
+                "description": "Modifica la información de un expediente existente.",
+                "operationId": "9281171bfbe36d72670a81f745ffd3b5",
+                "parameters": [
+                    {
+                        "name": "expediente",
+                        "in": "path",
+                        "description": "ID del expediente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_paciente": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "antecedentes_medicos": {
+                                        "type": "string",
+                                        "example": "Antecedentes actualizados",
+                                        "nullable": true
+                                    },
+                                    "alergias": {
+                                        "type": "string",
+                                        "example": "Ninguna conocida",
+                                        "nullable": true
+                                    },
+                                    "fecha_creacion": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-04"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Expediente actualizado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para actualizar expedientes"
+                    },
+                    "404": {
+                        "description": "Expediente no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Expedientes"
+                ],
+                "summary": "Eliminar un expediente",
+                "description": "Elimina un expediente existente. Requiere permiso Eliminar expedientes.",
+                "operationId": "f6e77aaa2adfb7749d60dfcb2c7c37d7",
+                "parameters": [
+                    {
+                        "name": "expediente",
+                        "in": "path",
+                        "description": "ID del expediente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Expediente eliminado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para eliminar expedientes"
+                    },
+                    "404": {
+                        "description": "Expediente no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/odontologos": {
+            "get": {
+                "tags": [
+                    "Odontólogos"
+                ],
+                "summary": "Obtener todos los odontólogos",
+                "operationId": "886e206dce26feaff79c690a047e2cb1",
+                "responses": {
+                    "200": {
+                        "description": "Lista de odontólogos"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar odontólogos"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Odontólogos"
+                ],
+                "summary": "Registrar un odontólogo",
+                "operationId": "16581624b942dbd0ccc9a363639198cf",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Ana"
+                                    },
+                                    "apellido": {
+                                        "type": "string",
+                                        "example": "García"
+                                    },
+                                    "especialidad": {
+                                        "type": "string",
+                                        "example": "Odontopediatría"
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "example": "7861234567"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "ana@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Odontólogo registrado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para registrar odontólogos"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/odontologos/{odontologo}": {
+            "get": {
+                "tags": [
+                    "Odontólogos"
+                ],
+                "summary": "Obtener un odontólogo por ID",
+                "operationId": "d24184553a80669ebcf1a78d8926efe9",
+                "parameters": [
+                    {
+                        "name": "odontologo",
+                        "in": "path",
+                        "description": "ID del odontólogo",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Odontólogo encontrado"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar odontólogos"
+                    },
+                    "404": {
+                        "description": "Odontólogo no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Odontólogos"
+                ],
+                "summary": "Actualizar un odontólogo",
+                "operationId": "e9dc742fad66865602ba023e70650e69",
+                "parameters": [
+                    {
+                        "name": "odontologo",
+                        "in": "path",
+                        "description": "ID del odontólogo",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Ana"
+                                    },
+                                    "apellido": {
+                                        "type": "string",
+                                        "example": "García"
+                                    },
+                                    "especialidad": {
+                                        "type": "string",
+                                        "example": "Odontopediatría"
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "example": "7861234567"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "ana@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Odontólogo actualizado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para actualizar odontólogos"
+                    },
+                    "404": {
+                        "description": "Odontólogo no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Odontólogos"
+                ],
+                "summary": "Eliminar un odontólogo",
+                "operationId": "34a7ed6e11cf28459dd05e2963050783",
+                "parameters": [
+                    {
+                        "name": "odontologo",
+                        "in": "path",
+                        "description": "ID del odontólogo",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Odontólogo eliminado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para eliminar odontólogos"
+                    },
+                    "404": {
+                        "description": "Odontólogo no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/pacientes": {
+            "get": {
+                "tags": [
+                    "Pacientes"
+                ],
+                "summary": "Obtener todos los pacientes",
+                "operationId": "e56a4170d7830b1ab780da2c5b424a35",
+                "responses": {
+                    "200": {
+                        "description": "Lista de pacientes obtenida correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar pacientes"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pacientes"
+                ],
+                "summary": "Registrar un nuevo paciente",
+                "operationId": "b776198c450ab2e3e2f67ecac126b390",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre",
+                                    "apellido",
+                                    "fecha_nacimiento",
+                                    "sexo",
+                                    "telefono",
+                                    "correo",
+                                    "direccion"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Juan"
+                                    },
+                                    "apellido": {
+                                        "type": "string",
+                                        "example": "Perez"
+                                    },
+                                    "fecha_nacimiento": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2010-05-15"
+                                    },
+                                    "sexo": {
+                                        "type": "string",
+                                        "example": "M"
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "example": "7861234567"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "juan@gmail.com"
+                                    },
+                                    "direccion": {
+                                        "type": "string",
+                                        "example": "Ciudad Hidalgo, Michoacan"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Paciente registrado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para crear pacientes"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/pacientes/{paciente}": {
+            "get": {
+                "tags": [
+                    "Pacientes"
+                ],
+                "summary": "Obtener un paciente por su ID",
+                "operationId": "eb517dce3ede127162c2aeca9e4b398e",
+                "parameters": [
+                    {
+                        "name": "paciente",
+                        "in": "path",
+                        "description": "ID del paciente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paciente encontrado"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos"
+                    },
+                    "404": {
+                        "description": "Paciente no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pacientes"
+                ],
+                "summary": "Actualizar los datos de un paciente",
+                "operationId": "5b1253e056b5bda416f6f1a328acf548",
+                "parameters": [
+                    {
+                        "name": "paciente",
+                        "in": "path",
+                        "description": "ID del paciente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Juan"
+                                    },
+                                    "apellido": {
+                                        "type": "string",
+                                        "example": "Perez"
+                                    },
+                                    "fecha_nacimiento": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2010-05-15"
+                                    },
+                                    "sexo": {
+                                        "type": "string",
+                                        "example": "M"
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "example": "7861234567"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "juan@gmail.com"
+                                    },
+                                    "direccion": {
+                                        "type": "string",
+                                        "example": "Ciudad Hidalgo, Michoacan"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Paciente actualizado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para actualizar pacientes"
+                    },
+                    "404": {
+                        "description": "Paciente no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Pacientes"
+                ],
+                "summary": "Eliminar un paciente",
+                "operationId": "08cc1cdb8aeca3364a10fb700bec2851",
+                "parameters": [
+                    {
+                        "name": "paciente",
+                        "in": "path",
+                        "description": "ID del paciente",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Paciente eliminado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para eliminar pacientes"
+                    },
+                    "404": {
+                        "description": "Paciente no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/pagos": {
+            "get": {
+                "tags": [
+                    "Pagos"
+                ],
+                "summary": "Listar pagos",
+                "description": "Obtiene todos los pagos registrados. Requiere permiso Ver pagos.",
+                "operationId": "c7ad1fa4d08ca21307e22559c4f3c415",
+                "responses": {
+                    "200": {
+                        "description": "Lista de pagos obtenida correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para consultar pagos"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pagos"
+                ],
+                "summary": "Registrar un pago",
+                "description": "Registra un nuevo pago asociado a una cita. Requiere permiso Registrar pagos.",
+                "operationId": "806f319968ae8c844f464f200b893880",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_cita",
+                                    "monto",
+                                    "fecha_pago",
+                                    "metodo_pago"
+                                ],
+                                "properties": {
+                                    "id_cita": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "monto": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 500
+                                    },
+                                    "fecha_pago": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-04"
+                                    },
+                                    "metodo_pago": {
+                                        "type": "string",
+                                        "example": "Efectivo",
+                                        "enum": [
+                                            "Efectivo",
+                                            "Tarjeta",
+                                            "Transferencia"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pago registrado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para registrar pagos"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/pagos/{pago}": {
+            "get": {
+                "tags": [
+                    "Pagos"
+                ],
+                "summary": "Consultar un pago",
+                "description": "Obtiene la información de un pago específico.",
+                "operationId": "d6988f147d4f843f6c263c8988d6bd91",
+                "parameters": [
+                    {
+                        "name": "pago",
+                        "in": "path",
+                        "description": "ID del pago",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pago encontrado"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso"
+                    },
+                    "404": {
+                        "description": "Pago no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pagos"
+                ],
+                "summary": "Actualizar un pago",
+                "description": "Modifica la información de un pago existente.",
+                "operationId": "bafb2e2e0bf88adc99670f0e799d6a8f",
+                "parameters": [
+                    {
+                        "name": "pago",
+                        "in": "path",
+                        "description": "ID del pago",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_cita": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "monto": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 650
+                                    },
+                                    "fecha_pago": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-04"
+                                    },
+                                    "metodo_pago": {
+                                        "type": "string",
+                                        "example": "Tarjeta",
+                                        "enum": [
+                                            "Efectivo",
+                                            "Tarjeta",
+                                            "Transferencia"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pago actualizado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para actualizar pagos"
+                    },
+                    "404": {
+                        "description": "Pago no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Pagos"
+                ],
+                "summary": "Eliminar un pago",
+                "description": "Elimina un pago existente. Requiere permiso Eliminar pagos.",
+                "operationId": "e5eb91922d0c93ae8e7d69a6c71dbd32",
+                "parameters": [
+                    {
+                        "name": "pago",
+                        "in": "path",
+                        "description": "ID del pago",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pago eliminado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para eliminar pagos"
+                    },
+                    "404": {
+                        "description": "Pago no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/recetas": {
+            "get": {
+                "tags": [
+                    "Recetas"
+                ],
+                "summary": "Listar recetas",
+                "description": "Obtiene todas las recetas registradas. Requiere permiso Ver recetas.",
+                "operationId": "7fe2d12ff17a51d03f3e797a145cb881",
+                "responses": {
+                    "200": {
+                        "description": "Lista de recetas obtenida correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para consultar recetas"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Recetas"
+                ],
+                "summary": "Crear una receta",
+                "description": "Registra una receta asociada a una cita. Requiere permiso Crear recetas.",
+                "operationId": "aeb79d1b0a18743ea7d108a7df38c6a8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_cita",
+                                    "medicamentos",
+                                    "indicaciones"
+                                ],
+                                "properties": {
+                                    "id_cita": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "medicamentos": {
+                                        "type": "string",
+                                        "example": "Medicamento indicado por el odontólogo"
+                                    },
+                                    "indicaciones": {
+                                        "type": "string",
+                                        "example": "Seguir las indicaciones del especialista"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Receta creada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para crear recetas"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/recetas/{receta}": {
+            "get": {
+                "tags": [
+                    "Recetas"
+                ],
+                "summary": "Consultar una receta",
+                "description": "Obtiene la información de una receta específica.",
+                "operationId": "1010f9af8f4f3419b6a6a0f90585c74e",
+                "parameters": [
+                    {
+                        "name": "receta",
+                        "in": "path",
+                        "description": "ID de la receta",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Receta encontrada"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso"
+                    },
+                    "404": {
+                        "description": "Receta no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Recetas"
+                ],
+                "summary": "Actualizar una receta",
+                "description": "Modifica la información de una receta existente.",
+                "operationId": "6f0268054c67af41fadae502b4f71b1c",
+                "parameters": [
+                    {
+                        "name": "receta",
+                        "in": "path",
+                        "description": "ID de la receta",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_cita": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "medicamentos": {
+                                        "type": "string",
+                                        "example": "Medicamento actualizado"
+                                    },
+                                    "indicaciones": {
+                                        "type": "string",
+                                        "example": "Indicaciones actualizadas"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Receta actualizada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para actualizar recetas"
+                    },
+                    "404": {
+                        "description": "Receta no encontrada"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Recetas"
+                ],
+                "summary": "Eliminar una receta",
+                "description": "Elimina una receta existente. Requiere permiso Eliminar recetas.",
+                "operationId": "ddc200837c2f9d4412339fd1be688396",
+                "parameters": [
+                    {
+                        "name": "receta",
+                        "in": "path",
+                        "description": "ID de la receta",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Receta eliminada correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "No tiene permiso para eliminar recetas"
+                    },
+                    "404": {
+                        "description": "Receta no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/tratamientos": {
+            "get": {
+                "tags": [
+                    "Tratamientos"
+                ],
+                "summary": "Obtener todos los tratamientos",
+                "operationId": "8bde29b8638666e24b4b3616fe492f27",
+                "responses": {
+                    "200": {
+                        "description": "Lista de tratamientos"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar tratamientos"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Tratamientos"
+                ],
+                "summary": "Registrar un tratamiento",
+                "operationId": "68203a3dfdb5a11d0eba7d94168ec5e7",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Limpieza dental"
+                                    },
+                                    "descripcion": {
+                                        "type": "string",
+                                        "example": "Limpieza dental con ultrasonido"
+                                    },
+                                    "costo": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Tratamiento registrado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para registrar tratamientos"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/tratamientos/{tratamiento}": {
+            "get": {
+                "tags": [
+                    "Tratamientos"
+                ],
+                "summary": "Obtener un tratamiento por ID",
+                "operationId": "57cb681d819a20ed91c65b8bb9244004",
+                "parameters": [
+                    {
+                        "name": "tratamiento",
+                        "in": "path",
+                        "description": "ID del tratamiento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Tratamiento encontrado"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para consultar tratamientos"
+                    },
+                    "404": {
+                        "description": "Tratamiento no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Tratamientos"
+                ],
+                "summary": "Actualizar un tratamiento",
+                "operationId": "68d13e065470abd8059cc314955a7b86",
+                "parameters": [
+                    {
+                        "name": "tratamiento",
+                        "in": "path",
+                        "description": "ID del tratamiento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Limpieza dental"
+                                    },
+                                    "descripcion": {
+                                        "type": "string",
+                                        "example": "Limpieza dental con ultrasonido"
+                                    },
+                                    "costo": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 550
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Tratamiento actualizado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para actualizar tratamientos"
+                    },
+                    "404": {
+                        "description": "Tratamiento no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Tratamientos"
+                ],
+                "summary": "Eliminar un tratamiento",
+                "operationId": "14519656a30ff883576ef64ee2a99dcf",
+                "parameters": [
+                    {
+                        "name": "tratamiento",
+                        "in": "path",
+                        "description": "ID del tratamiento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Tratamiento eliminado correctamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos para eliminar tratamientos"
+                    },
+                    "404": {
+                        "description": "Tratamiento no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "name": "Authorization",
+                "in": "header",
+                "bearerFormat": "token",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Autenticación",
+            "description": "Autenticación"
+        },
+        {
+            "name": "Citas",
+            "description": "Citas"
+        },
+        {
+            "name": "Expedientes",
+            "description": "Expedientes"
+        },
+        {
+            "name": "Odontólogos",
+            "description": "Odontólogos"
+        },
+        {
+            "name": "Pacientes",
+            "description": "Pacientes"
+        },
+        {
+            "name": "Pagos",
+            "description": "Pagos"
+        },
+        {
+            "name": "Recetas",
+            "description": "Recetas"
+        },
+        {
+            "name": "Tratamientos",
+            "description": "Tratamientos"
+        }
+    ]
+}

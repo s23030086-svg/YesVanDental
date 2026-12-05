@@ -15,6 +15,11 @@ use App\Http\Controllers\Api\AuthController;
 // INICIAR SESION
 Route::post('/login', [AuthController::class, 'login']);
 
+// CONFIGURACION OPTIONS
+Route::options('{all:.*}', function () {
+    return response()->json([], 200);
+});
+
 // RUTAS PROTEGIDAS
 Route::middleware('auth:sanctum')->group(function () {
 
