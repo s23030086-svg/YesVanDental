@@ -18,7 +18,7 @@ use OpenApi\Attributes as OA;
     name: "Authorization"
 )]
 #[OA\Server(
-    url: "http://localhost:8000",
+    url: "https://yesvandental69.alwaysdata.net",
     description: "Servidor local de desarrollo"
 )]
 
