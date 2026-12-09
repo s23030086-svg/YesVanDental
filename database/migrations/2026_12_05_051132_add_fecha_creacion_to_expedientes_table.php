@@ -8,15 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('expedientes', function (Blueprint $table) {
-            $table->date('fecha_creacion')->nullable();
-        });
+        if (!Schema::hasColumn('expedientes', 'fecha_creacion')) {
+            Schema::table('expedientes', function (Blueprint $table) {
+                $table->date('fecha_creacion')->nullable();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('expedientes', function (Blueprint $table) {
-            $table->dropColumn('fecha_creacion');
-        });
+        if (Schema::hasColumn('expedientes', 'fecha_creacion')) {
+            Schema::table('expedientes', function (Blueprint $table) {
+                $table->dropColumn('fecha_creacion');
+            });
+        }
     }
 };
